@@ -2093,17 +2093,27 @@ button {
 
 .push-feedback {
   margin-top: 20px;
-  padding-top: 16px;
-  border-top: 0.5px solid rgba(255, 255, 255, 0.08);
 }
 
 .push-feedback-moods {
   display: flex;
   justify-content: center;
+  align-items: center;
   gap: 20px;
+  min-height: 44px;
+}
+
+.push-feedback.is-animating .push-feedback-moods {
+  transition: justify-content 0.75s ease, gap 0.75s ease;
+}
+
+.push-feedback.is-collapsed.has-selected-mood .push-feedback-moods {
+  justify-content: flex-start;
+  gap: 0;
 }
 
 .push-feedback-mood {
+  flex: 0 0 44px;
   width: 44px;
   height: 44px;
   border-radius: 50%;
@@ -2112,13 +2122,29 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
   transition:
     border-color 0.2s ease,
     background 0.2s ease,
-    transform 0.15s ease;
+    transform 0.15s ease,
+    opacity 0.45s ease,
+    flex-basis 0.75s ease,
+    width 0.75s ease,
+    margin 0.75s ease;
 }
 
-.push-feedback-mood:hover {
+.push-feedback.is-animating .push-feedback-mood.is-selected {
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    transform 0.75s ease,
+    opacity 0.45s ease,
+    flex-basis 0.75s ease,
+    width 0.75s ease,
+    margin 0.75s ease;
+}
+
+.push-feedback-mood:hover:not(:disabled) {
   border-color: rgba(255, 255, 255, 0.28);
   background: rgba(255, 255, 255, 0.06);
 }
@@ -2127,6 +2153,24 @@ button {
   border-color: rgba(204, 204, 204, 0.55);
   background: rgba(255, 255, 255, 0.08);
   transform: scale(1.04);
+}
+
+.push-feedback.is-collapsed.has-selected-mood
+  .push-feedback-mood:not(.is-selected) {
+  opacity: 0;
+  flex-basis: 0;
+  width: 0;
+  margin: 0;
+  border-width: 0;
+  pointer-events: none;
+}
+
+.push-feedback.is-collapsed.has-selected-mood .push-feedback-mood.is-selected {
+  transform: scale(1);
+}
+
+.push-feedback-mood:disabled {
+  cursor: default;
 }
 
 .push-feedback-face {
@@ -2199,6 +2243,21 @@ button {
   font-size: 13px;
   font-weight: 200;
   color: rgba(204, 204, 204, 0.88);
+  transition:
+    border-color 0.5s ease,
+    background 0.5s ease,
+    padding 0.5s ease;
+}
+
+.push-feedback.is-collapsed .push-feedback-note {
+  border-color: transparent;
+  background: transparent;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.push-feedback-note:read-only {
+  cursor: default;
 }
 
 .push-feedback-note::placeholder {
@@ -2210,6 +2269,20 @@ button {
   align-items: center;
   gap: 12px;
   margin-top: 12px;
+  overflow: hidden;
+  max-height: 48px;
+  opacity: 1;
+  transition:
+    max-height 0.45s ease,
+    margin-top 0.45s ease,
+    opacity 0.35s ease;
+}
+
+.push-feedback.is-collapsed .push-feedback-actions {
+  max-height: 0;
+  margin-top: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .push-feedback-save {
@@ -2232,10 +2305,4 @@ button {
 
 .push-feedback-save:not(:disabled):hover {
   background: rgba(255, 255, 255, 0.1);
-}
-
-.push-feedback-saved {
-  font-size: 12px;
-  font-weight: 200;
-  color: rgba(204, 204, 204, 0.5);
 }

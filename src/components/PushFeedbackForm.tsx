@@ -14,15 +14,17 @@ type Props = {
 export default function PushFeedbackForm({ dateKey, saved, onSave }: Props) {
   const [mood, setMood] = useState<PushMood | null>(saved.mood);
   const [note, setNote] = useState(saved.note);
-  const [savedHint, setSavedHint] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(() => Boolean(saved.mood));
+  const [isAnimating, setIsAnimating] = useState(false);
 
   useEffect(() => {
     setMood(saved.mood);
     setNote(saved.note);
-    setSavedHint(false);
+    setIsCollapsed(Boolean(saved.mood));
+    setIsAnimating(false);
   }, [dateKey, saved.mood, saved.note]);
 
-  const canSave = mood !== null || note.trim().length > 0;
+  const canSave = !isCollapsed && (mood !== null || note.trim().length > 0);
 
   const handleSave = () => {
     if (!canSave) return;
@@ -30,12 +32,21 @@ export default function PushFeedbackForm({ dateKey, saved, onSave }: Props) {
       mood,
       note: note.trim(),
     });
-    setSavedHint(true);
-    window.setTimeout(() => setSavedHint(false), 1800);
+    setIsAnimating(true);
+    setIsCollapsed(true);
   };
 
+  const rootClassName = [
+    "push-feedback",
+    isCollapsed ? "is-collapsed" : "",
+    isAnimating ? "is-animating" : "",
+    mood ? "has-selected-mood" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
-    <div className="push-feedback">
+    <div className={rootClassName}>
       <div className="push-feedback-moods" role="group" aria-label="今日感受">
         {PUSH_MOOD_OPTIONS.map((option) => {
           const selected = mood === option.value;
@@ -43,9 +54,10 @@ export default function PushFeedbackForm({ dateKey, saved, onSave }: Props) {
             <button
               key={option.value}
               type="button"
-              className={`push-feedback-mood${selected ? " is-selected" : ""}${option.value === "happy" ? " push-feedback-mood--happy" : ""}${option.value === "sad" ? " push-feedback-mood--sad" : ""}`}
+              className={`push-feedback-mood${selected ? " is-selected" : ""}`}
               aria-label={option.label}
               aria-pressed={selected}
+              disabled={isCollapsed}
               onClick={() =>
                 setMood((current) =>
                   current === option.value ? null : option.value,
@@ -87,6 +99,7 @@ export default function PushFeedbackForm({ dateKey, saved, onSave }: Props) {
           className="push-feedback-note"
           value={note}
           placeholder="写点什么…"
+          readOnly={isCollapsed}
           onChange={(event) => setNote(event.target.value)}
         />
       </label>
@@ -100,11 +113,6 @@ export default function PushFeedbackForm({ dateKey, saved, onSave }: Props) {
         >
           保存
         </button>
-        {savedHint && (
-          <span className="push-feedback-saved" aria-live="polite">
-            已保存
-          </span>
-        )}
       </div>
     </div>
   );
