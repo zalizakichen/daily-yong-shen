@@ -22,13 +22,16 @@ export default function YongShenExampleDefinitionPage({
             <p className="day-master-desc">
               想要对用神有更深入的了解，可以研习相关的专业书籍。但是现在请与我一起
             </p>
-            <p className="day-master-desc day-master-desc--action">
+            <p className="day-master-desc day-master-desc--spacer" aria-hidden="true">
+              {"\u00A0"}
+            </p>
+            <p className="day-master-desc">
               <button
                 type="button"
                 className="learn-title-inline learn-inline-action"
                 onClick={onStartDaily}
               >
-                开启每日用神&gt;
+                开启每日用神
               </button>
             </p>
           </div>

@@ -723,6 +723,11 @@ button {
   margin-top: 0;
 }
 
+.yong-shen-example-page .day-master-desc--spacer {
+  margin-top: 0;
+  line-height: 1.85;
+}
+
 .gan-zhi-relation-table-wrap {
   width: 100%;
   margin-top: 18px;
@@ -1883,6 +1888,9 @@ button {
   background: none;
   cursor: pointer;
   vertical-align: baseline;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
 }
 
 .learn-title-inline.learn-inline-action:hover {
