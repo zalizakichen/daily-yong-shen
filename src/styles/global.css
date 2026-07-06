@@ -502,7 +502,6 @@ button {
 
 .page-main--gan-zhi-fill {
   gap: 20px;
-  padding-top: calc(8vh + 2%);
   overflow-y: auto;
 }
 
@@ -720,6 +719,10 @@ button {
   max-width: none;
 }
 
+.yong-shen-example-page .day-master-block > .day-master-desc:first-child {
+  margin-top: 0;
+}
+
 .gan-zhi-relation-table-wrap {
   width: 100%;
   margin-top: 18px;
@@ -864,11 +867,11 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 28px;
-  min-width: 2.6em;
-  padding: 0 8px;
+  height: 22px;
+  min-width: 2.4em;
+  padding: 0 6px;
   margin: 0 1px;
-  font-size: 13px;
+  font-size: 12px;
   border: 1px dashed rgba(204, 204, 204, 0.35);
   border-radius: 4px;
   vertical-align: middle;
@@ -881,8 +884,12 @@ button {
 
 .page-main--wu-xing-ring {
   gap: 20px;
-  padding-top: calc(10vh + 4%);
+  padding-top: calc(14vh + 6%);
   overflow-y: auto;
+}
+
+.wu-xing-relations-page .day-master-block > .day-master-desc:first-child {
+  margin-top: 0;
 }
 
 .wu-xing-ring-instruction {
@@ -1319,6 +1326,10 @@ button {
   justify-content: flex-start;
   overflow-y: auto;
   align-items: stretch;
+}
+
+.profile-calibration-page .page-main--review {
+  padding-top: calc(14vh + 10%);
 }
 
 .review-heading {
@@ -1860,6 +1871,10 @@ button {
   margin-top: 1.85em;
 }
 
+.wu-xing-ring-page .wu-xing-ring-instruction.day-master-desc {
+  margin-top: 0;
+}
+
 .learn-inline-action {
   display: inline;
   padding: 0;
@@ -1868,9 +1883,6 @@ button {
   background: none;
   cursor: pointer;
   vertical-align: baseline;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
 }
 
 .learn-title-inline.learn-inline-action:hover {
