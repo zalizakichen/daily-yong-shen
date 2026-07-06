@@ -1,11 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import BackNavFooter from "../components/BackNavFooter";
+import PushFeedbackForm from "../components/PushFeedbackForm";
 import type { BirthdayValue } from "../components/DateWheelPicker";
 import {
   getDailyYongShenAdvice,
   type AdviceProfile,
 } from "../data/dailyYongShenAdvice";
 import { hasRecordedPush, type PushHistory } from "../data/pushHistory";
+import {
+  getPushFeedback,
+  type PushDayFeedback,
+  type PushFeedbackHistory,
+} from "../data/pushFeedback";
 import type { DirectionValue } from "../data/direction";
 import type { GenderValue } from "../data/gender";
 import type { LeisureValue } from "../data/leisure";
@@ -29,6 +35,8 @@ type Props = {
   gender: GenderValue;
   fortunateYear: number;
   pushRecords: PushHistory;
+  pushFeedback: PushFeedbackHistory;
+  onSavePushFeedback: (dateKey: string, feedback: PushDayFeedback) => void;
   season: SeasonValue;
   direction: DirectionValue;
   scene: SceneValue;
@@ -48,6 +56,8 @@ export default function YongShenCalendarPage({
   gender,
   fortunateYear,
   pushRecords,
+  pushFeedback,
+  onSavePushFeedback,
   season,
   direction,
   scene,
@@ -97,12 +107,18 @@ export default function YongShenCalendarPage({
 
   const monthOptions = useMemo(() => buildMonthOptions(), []);
 
+  const selectedDateKey = formatDateKey(selectedDate);
   const selectedAdvice = useMemo(() => {
     if (!hasRecordedPush(selectedDate, pushRecords)) {
       return null;
     }
     return getDailyYongShenAdvice(selectedDate, adviceProfile, pushRecords);
   }, [selectedDate, pushRecords, adviceProfile]);
+
+  const savedFeedback = useMemo(
+    () => getPushFeedback(pushFeedback, selectedDateKey),
+    [pushFeedback, selectedDateKey],
+  );
 
   useEffect(() => {
     if (!openPicker) return;
@@ -260,8 +276,14 @@ export default function YongShenCalendarPage({
           {selectedAdvice ? (
             <>
               <h2 className="calendar-detail-title">{selectedAdvice.title}</h2>
-              <p className="calendar-detail-summary">{selectedAdvice.summary}</p>
-              <p className="calendar-detail-body">{selectedAdvice.detail}</p>
+              <p className="calendar-detail-summary">
+                {selectedAdvice.action ?? selectedAdvice.summary}
+              </p>
+              <PushFeedbackForm
+                dateKey={selectedDateKey}
+                saved={savedFeedback}
+                onSave={onSavePushFeedback}
+              />
             </>
           ) : (
             <p className="calendar-detail-empty">

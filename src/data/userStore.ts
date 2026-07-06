@@ -12,6 +12,10 @@ import {
   type LearnProgress,
 } from "./learnProgress";
 import { normalizePushRecords, type PushHistory } from "./pushHistory";
+import {
+  normalizePushFeedback,
+  type PushFeedbackHistory,
+} from "./pushFeedback";
 
 export type YongShenPath = "direct" | "learn" | null;
 
@@ -29,6 +33,8 @@ export type StoredUserProfile = {
   schedule: ScheduleValue;
   pushEnabledSince: string | null;
   pushRecords: PushHistory;
+  /** 用户对每日用神建议的反馈（表情 + 备注） */
+  pushFeedback?: PushFeedbackHistory;
   /** @deprecated 已迁移为 pushRecords */
   pushHistory?: string[];
   onboardingPageIndex: number | null;
@@ -76,6 +82,7 @@ export function createDefaultProfile(name = ""): StoredUserProfile {
     schedule: { weekdays: [], timeSlots: [] },
     pushEnabledSince: null,
     pushRecords: {},
+    pushFeedback: {},
     onboardingPageIndex: null,
     learnProgress: createDefaultLearnProgress(),
   };
@@ -154,6 +161,7 @@ function readStore(): UserStoreData {
           ? parsed.users.map((user) => ({
               ...user,
               pushRecords: normalizeUserPushRecords(user),
+              pushFeedback: normalizePushFeedback(user.pushFeedback),
               learnProgress: normalizeLearnProgress(user.learnProgress),
             }))
           : [],

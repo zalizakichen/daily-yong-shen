@@ -17,6 +17,8 @@ import {
   type PushRecord,
 } from "./pushHistory";
 import { buildEngineProfileInput } from "../utils/yongShenInput";
+import { pickYongShenAction } from "../utils/yongShenActionPicker";
+import { formatDateKey } from "../utils/yongShenCalendar";
 import {
   calculateDailyYongShen,
   type EngineOutput,
@@ -75,11 +77,39 @@ export type AdviceProfile = {
 
 export type DailyYongShenAdvice = {
   wuXing: YongShenOutput;
+  /** 词条表选出的具体动作，展示在「今天你要」下方 */
+  action: string | null;
   title: string;
   summary: string;
   detail: string;
   engine: EngineOutput;
 };
+
+function buildActionSeed(date: Date, profile: AdviceProfile): string {
+  const dateKey = formatDateKey(date);
+  return [
+    dateKey,
+    profile.userDayStem,
+    profile.gender,
+    profile.scene,
+    profile.leisure,
+  ].join(":");
+}
+
+function resolveYongShenAction(
+  date: Date,
+  profile: AdviceProfile,
+  wuXing: YongShenOutput,
+): string | null {
+  return pickYongShenAction({
+    yongShen: wuXing,
+    gender: profile.gender,
+    date,
+    scene: profile.scene,
+    leisure: profile.leisure,
+    seed: buildActionSeed(date, profile),
+  });
+}
 
 export function resolveDailyYongShenEngine(
   date: Date,
@@ -107,6 +137,7 @@ export function resolveDailyYongShen(
 export function adviceFromPushRecord(record: PushRecord): DailyYongShenAdvice {
   return {
     wuXing: record.yongShen,
+    action: record.action ?? null,
     title: record.title,
     summary: record.summary,
     detail: record.detail,
@@ -120,6 +151,7 @@ export function adviceFromPushRecord(record: PushRecord): DailyYongShenAdvice {
 export function snapshotFromAdvice(advice: DailyYongShenAdvice): PushRecord {
   return createPushRecord({
     yongShen: advice.wuXing,
+    action: advice.action ?? undefined,
     title: advice.title,
     summary: advice.summary,
     detail: advice.detail,
@@ -167,8 +199,11 @@ export function computeDailyYongShenAdvice(
     `休闲时不妨选择${formatLeisure(profile.leisure)}，并向${formatDirection(profile.direction)}活动动线靠拢。`,
   ].join("\n");
 
+  const action = resolveYongShenAction(date, profile, wuXing);
+
   return {
     wuXing,
+    action,
     title: `${month}月${day}日每日用神`,
     summary,
     detail,

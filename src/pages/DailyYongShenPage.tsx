@@ -113,9 +113,8 @@ export default function DailyYongShenPage({
           />
 
           <p className="daily-yong-shen-result" aria-live="polite">
-            {advice.wuXing}
+            {advice.action ?? advice.wuXing}
           </p>
-          <p className="daily-yong-shen-summary">{advice.summary}</p>
         </div>
 
         <WelcomeBackActions

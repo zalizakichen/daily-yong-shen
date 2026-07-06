@@ -10,6 +10,8 @@ export { shouldFireScheduledPush } from "../utils/pushNotificationScheduler";
 /** 推送时刻固化的用神快照 */
 export type PushRecord = {
   yongShen: YongShenOutput;
+  /** 词条表加权随机选出的具体用神动作 */
+  action?: string;
   title: string;
   summary: string;
   detail: string;
@@ -35,12 +37,14 @@ export function getPushRecord(
 
 export function createPushRecord(input: {
   yongShen: YongShenOutput;
+  action?: string;
   title: string;
   summary: string;
   detail: string;
 }): PushRecord {
   return {
     yongShen: input.yongShen,
+    action: input.action,
     title: input.title,
     summary: input.summary,
     detail: input.detail,

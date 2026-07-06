@@ -1,3 +1,5 @@
+import { pickYongShenAction } from "./yongShenActionPicker.js";
+
 /**
  * Vercel serverless 专用：不 import src/，避免 cron 动态加载失败。
  * lunar-javascript 必须动态 import，顶层 import 会导致 Vercel FUNCTION_INVOCATION_FAILED。
@@ -35,6 +37,7 @@ export type ServerAdviceProfile = {
 
 export type PushRecord = {
   yongShen: YongShenOutput;
+  action?: string;
   title: string;
   summary: string;
   detail: string;
@@ -454,12 +457,31 @@ export async function buildPushNotificationContent(
 
   const targetDate = dateFromDateKey(dateKey);
   const advice = await computePushAdvice(profile, targetDate);
+  const action = pickYongShenAction({
+    yongShen: advice.wuXing,
+    gender: profile.gender,
+    date: targetDate,
+    scene: profile.scene,
+    leisure: profile.leisure,
+    seed: [
+      dateKey,
+      profile.userDayStem,
+      profile.gender,
+      profile.scene,
+      profile.leisure,
+    ].join(":"),
+  });
   const greeting = userName.trim() ? `${userName.trim()}，` : "";
+  const body = action
+    ? `${greeting}今天你要${action}`
+    : `${greeting}${advice.summary}`;
+
   return {
     title: advice.title,
-    body: `${greeting}${advice.summary}`,
+    body,
     snapshot: {
       yongShen: advice.wuXing,
+      action: action ?? undefined,
       title: advice.title,
       summary: advice.summary,
       detail: advice.detail,

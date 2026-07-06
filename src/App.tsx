@@ -76,6 +76,10 @@ import {
   type PushHistory,
 } from "./data/pushHistory";
 import {
+  type PushDayFeedback,
+  type PushFeedbackHistory,
+} from "./data/pushFeedback";
+import {
   registerPushServiceWorker,
   requestNotificationPermission,
 } from "./utils/pushNotifications";
@@ -96,6 +100,7 @@ function applyProfile(profile: StoredUserProfile) {
     schedule: profile.schedule,
     pushEnabledSince: profile.pushEnabledSince ?? null,
     pushRecords: profile.pushRecords ?? {},
+    pushFeedback: profile.pushFeedback ?? {},
     onboardingPageIndex: profile.onboardingPageIndex ?? null,
     learnProgress: normalizeLearnProgress(profile.learnProgress),
   };
@@ -115,6 +120,7 @@ function buildStoredProfile(state: {
   schedule: ScheduleValue;
   pushEnabledSince: string | null;
   pushRecords: PushHistory;
+  pushFeedback: PushFeedbackHistory;
   onboardingPageIndex: number | null;
   learnProgress: LearnProgress;
 }): StoredUserProfile {
@@ -132,6 +138,7 @@ function buildStoredProfile(state: {
     schedule: state.schedule,
     pushEnabledSince: state.pushEnabledSince,
     pushRecords: state.pushRecords,
+    pushFeedback: state.pushFeedback,
     onboardingPageIndex: state.onboardingPageIndex,
     learnProgress: state.learnProgress,
   };
@@ -175,6 +182,9 @@ export default function App() {
   const [pushRecords, setPushRecords] = useState<PushHistory>(
     initial.pushRecords ?? {},
   );
+  const [pushFeedback, setPushFeedback] = useState<PushFeedbackHistory>(
+    initial.pushFeedback ?? {},
+  );
   const pushRecordsRef = useRef(pushRecords);
   pushRecordsRef.current = pushRecords;
   const [onboardingPageIndex, setOnboardingPageIndex] = useState<number | null>(
@@ -200,6 +210,7 @@ export default function App() {
       schedule,
       pushEnabledSince,
       pushRecords,
+      pushFeedback,
       onboardingPageIndex,
       learnProgress,
     });
@@ -223,6 +234,7 @@ export default function App() {
       schedule: patch.schedule ?? schedule,
       pushEnabledSince: patch.pushEnabledSince ?? pushEnabledSince,
       pushRecords: patch.pushRecords ?? pushRecords,
+      pushFeedback: patch.pushFeedback ?? pushFeedback,
       onboardingPageIndex: nextOnboardingPageIndex,
       learnProgress: patch.learnProgress ?? learnProgress,
     };
@@ -262,6 +274,7 @@ export default function App() {
     setSchedule(next.schedule);
     setPushEnabledSince(next.pushEnabledSince);
     setPushRecords(next.pushRecords);
+    setPushFeedback(next.pushFeedback);
     setOnboardingPageIndex(next.onboardingPageIndex);
     setLearnProgress(next.learnProgress);
   };
@@ -271,6 +284,17 @@ export default function App() {
     setOnboardingPageIndex(pageIndex);
     persistProfile({ onboardingPageIndex: pageIndex });
   }, [pageIndex, pushEnabledSince]);
+
+  const savePushFeedback = useCallback(
+    (dateKey: string, feedback: PushDayFeedback) => {
+      setPushFeedback((prev) => {
+        const next = { ...prev, [dateKey]: feedback };
+        persistProfile({ pushFeedback: next });
+        return next;
+      });
+    },
+    [],
+  );
 
   const adviceProfile: AdviceProfile = useMemo(
     () => ({
@@ -800,6 +824,8 @@ export default function App() {
             gender={gender}
             fortunateYear={fortunateYear}
             pushRecords={pushRecords}
+            pushFeedback={pushFeedback}
+            onSavePushFeedback={savePushFeedback}
             season={season}
             direction={direction}
             scene={scene}
