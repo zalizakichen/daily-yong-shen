@@ -11,6 +11,8 @@ import {
   shouldFireScheduledPush,
 } from "../utils/pushNotificationScheduler";
 import { showDailyYongShenNotification } from "../utils/pushNotifications";
+import { readCachedPushRecords } from "../utils/pushRecordCache";
+import { formatDateKey } from "../utils/yongShenCalendar";
 
 type Options = {
   schedule: ScheduleValue;
@@ -75,7 +77,9 @@ export function useScheduledPushNotifications({
         return;
       }
 
-      const snapshot = createPushSnapshotRef.current();
+      const dateKey = formatDateKey(now);
+      const cached = await readCachedPushRecords();
+      const snapshot = cached[dateKey] ?? createPushSnapshotRef.current();
       const nextRecords = tryRecordTodayPush(
         schedule,
         pushEnabledSince,

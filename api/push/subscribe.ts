@@ -85,9 +85,10 @@ async function upsertSubscription(
     existingRaw && typeof existingRaw === "string"
       ? (JSON.parse(existingRaw) as StoredPushSubscription)
       : null;
+  // 服务端 Cron 写入的快照优先，避免客户端 backfill 随机结果覆盖推送内容
   const pushRecords: PushHistory = {
-    ...(existing?.pushRecords ?? {}),
     ...(body.pushRecords ?? {}),
+    ...(existing?.pushRecords ?? {}),
   };
   const record: StoredPushSubscription = {
     ...body,

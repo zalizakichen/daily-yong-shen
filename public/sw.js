@@ -40,6 +40,19 @@ self.addEventListener("push", (event) => {
         ),
       ),
     );
+    tasks.push(
+      self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(
+        (windowClients) => {
+          for (const client of windowClients) {
+            client.postMessage({
+              type: "PUSH_RECORD_CACHED",
+              dateKey,
+              pushRecord,
+            });
+          }
+        },
+      ),
+    );
   }
 
   event.waitUntil(Promise.all(tasks));

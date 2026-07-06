@@ -1,13 +1,21 @@
 import { useEffect, useRef } from "react";
 import type { AdviceProfile } from "../data/dailyYongShenAdvice";
-import type { PushHistory } from "../data/pushHistory";
+import {
+  tryBackfillTodayPush,
+  type PushHistory,
+  type PushRecord,
+} from "../data/pushHistory";
 import type { ScheduleValue } from "../data/schedule";
+import { formatDateKey } from "../utils/yongShenCalendar";
+import {
+  readCachedPushRecords,
+  writeCachedPushRecord,
+} from "../utils/pushRecordCache";
 import {
   fetchRemotePushRecords,
   mergePushRecords,
   syncPushSubscription,
 } from "../utils/webPushSubscription";
-import { readCachedPushRecords } from "../utils/pushRecordCache";
 
 type UseWebPushSyncOptions = {
   pushEnabledSince: string | null;
@@ -15,8 +23,13 @@ type UseWebPushSyncOptions = {
   userName: string;
   adviceProfile: AdviceProfile;
   pushRecords: PushHistory;
+  createPushSnapshot: () => PushRecord;
   onPushRecordsSynced: (records: PushHistory) => void;
 };
+
+function recordsChanged(a: PushHistory, b: PushHistory): boolean {
+  return JSON.stringify(a) !== JSON.stringify(b);
+}
 
 /** 将订阅与预约同步到服务端，并拉取后台推送产生的用神快照 */
 export function useWebPushSync({
@@ -25,6 +38,7 @@ export function useWebPushSync({
   userName,
   adviceProfile,
   pushRecords,
+  createPushSnapshot,
   onPushRecordsSynced,
 }: UseWebPushSyncOptions) {
   const pushRecordsRef = useRef(pushRecords);
@@ -33,26 +47,58 @@ export function useWebPushSync({
   const onSyncRef = useRef(onPushRecordsSynced);
   onSyncRef.current = onPushRecordsSynced;
 
+  const createPushSnapshotRef = useRef(createPushSnapshot);
+  createPushSnapshotRef.current = createPushSnapshot;
+
+  const applyRecords = (next: PushHistory) => {
+    if (!recordsChanged(pushRecordsRef.current, next)) return;
+    pushRecordsRef.current = next;
+    onSyncRef.current(next);
+  };
+
   useEffect(() => {
     if (!pushEnabledSince) return;
 
     let cancelled = false;
 
-    const sync = async () => {
+    const mergeAuthoritativeRecords = async () => {
       const cached = await readCachedPushRecords();
       if (Object.keys(cached).length > 0) {
-        const mergedFromCache = mergePushRecords(
-          pushRecordsRef.current,
-          cached,
-        );
-        if (
-          JSON.stringify(mergedFromCache) !==
-          JSON.stringify(pushRecordsRef.current)
-        ) {
-          pushRecordsRef.current = mergedFromCache;
-          onSyncRef.current(mergedFromCache);
-        }
+        applyRecords(mergePushRecords(pushRecordsRef.current, cached));
       }
+
+      const remote = await fetchRemotePushRecords();
+      if (cancelled) return;
+      if (remote && Object.keys(remote).length > 0) {
+        applyRecords(mergePushRecords(pushRecordsRef.current, remote));
+      }
+    };
+
+    const runBackfillIfNeeded = async () => {
+      const now = new Date();
+      const nextRecords = tryBackfillTodayPush(
+        schedule,
+        pushEnabledSince,
+        pushRecordsRef.current,
+        createPushSnapshotRef.current(),
+        now,
+      );
+      if (!nextRecords) return;
+
+      const dateKey = formatDateKey(now);
+      const snapshot = nextRecords[dateKey];
+      if (snapshot) {
+        await writeCachedPushRecord(dateKey, snapshot);
+      }
+      applyRecords(nextRecords);
+    };
+
+    const sync = async () => {
+      await mergeAuthoritativeRecords();
+      if (cancelled) return;
+
+      await runBackfillIfNeeded();
+      if (cancelled) return;
 
       const result = await syncPushSubscription({
         userName,
@@ -65,24 +111,21 @@ export function useWebPushSync({
       if (cancelled) return;
 
       if (result.pushRecords) {
-        const merged = mergePushRecords(
-          pushRecordsRef.current,
-          result.pushRecords,
+        applyRecords(
+          mergePushRecords(pushRecordsRef.current, result.pushRecords),
         );
-        if (JSON.stringify(merged) !== JSON.stringify(pushRecordsRef.current)) {
-          pushRecordsRef.current = merged;
-          onSyncRef.current(merged);
-        }
       }
+    };
 
-      const remote = await fetchRemotePushRecords();
-      if (cancelled || !remote) return;
+    const onMessage = (event: MessageEvent) => {
+      if (event.data?.type !== "PUSH_RECORD_CACHED") return;
+      const dateKey = event.data.dateKey;
+      const pushRecord = event.data.pushRecord as PushRecord | undefined;
+      if (typeof dateKey !== "string" || !pushRecord) return;
 
-      const merged = mergePushRecords(pushRecordsRef.current, remote);
-      if (JSON.stringify(merged) !== JSON.stringify(pushRecordsRef.current)) {
-        pushRecordsRef.current = merged;
-        onSyncRef.current(merged);
-      }
+      applyRecords(
+        mergePushRecords(pushRecordsRef.current, { [dateKey]: pushRecord }),
+      );
     };
 
     const handleVisibility = () => {
@@ -91,16 +134,13 @@ export function useWebPushSync({
       }
     };
 
+    navigator.serviceWorker?.addEventListener("message", onMessage);
     void sync();
     document.addEventListener("visibilitychange", handleVisibility);
     return () => {
       cancelled = true;
+      navigator.serviceWorker?.removeEventListener("message", onMessage);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [
-    pushEnabledSince,
-    schedule,
-    userName,
-    adviceProfile,
-  ]);
+  }, [pushEnabledSince, schedule, userName, adviceProfile]);
 }

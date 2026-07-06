@@ -72,16 +72,13 @@ import {
   type AdviceProfile,
 } from "./data/dailyYongShenAdvice";
 import {
-  hasRecordedPush,
   shouldOpenDailyPage,
-  tryBackfillTodayPush,
   type PushHistory,
 } from "./data/pushHistory";
 import {
   registerPushServiceWorker,
   requestNotificationPermission,
 } from "./utils/pushNotifications";
-import { writeCachedPushRecord } from "./utils/pushRecordCache";
 import { subscribeToWebPush } from "./utils/webPushSubscription";
 
 function applyProfile(profile: StoredUserProfile) {
@@ -326,51 +323,13 @@ export default function App() {
     onOpenDailyPage: () => setPageIndex(19),
   });
 
-  useEffect(() => {
-    if (!pushEnabledSince) return;
-
-    const runBackfill = () => {
-      const now = new Date();
-      const nextRecords = tryBackfillTodayPush(
-        schedule,
-        pushEnabledSince,
-        pushRecordsRef.current,
-        createPushSnapshot(),
-        now,
-      );
-      if (!nextRecords) return;
-
-      const dateKey = formatDateKey(now);
-      const snapshot = nextRecords[dateKey];
-      if (snapshot) {
-        void writeCachedPushRecord(dateKey, snapshot);
-      }
-      handlePushTriggered(nextRecords);
-    };
-
-    runBackfill();
-
-    const onVisible = () => {
-      if (document.visibilityState === "visible") {
-        runBackfill();
-      }
-    };
-
-    const timer = window.setInterval(runBackfill, 60_000);
-    document.addEventListener("visibilitychange", onVisible);
-
-    return () => {
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", onVisible);
-    };
-  }, [pushEnabledSince, schedule, createPushSnapshot, handlePushTriggered]);
-
   useWebPushSync({
     pushEnabledSince,
     schedule,
     userName,
     adviceProfile,
     pushRecords,
+    createPushSnapshot,
     onPushRecordsSynced: handlePushTriggered,
   });
 
