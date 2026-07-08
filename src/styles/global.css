@@ -753,11 +753,6 @@ button {
   overflow-y: hidden;
   touch-action: pan-x;
   overscroll-behavior-x: contain;
-  margin-left: -40px;
-  margin-right: -40px;
-  padding-left: 40px;
-  padding-right: 40px;
-  width: auto;
 }
 
 .gan-zhi-relation-table-track {
@@ -804,7 +799,7 @@ button {
 }
 
 .gan-zhi-relation-table--stem {
-  min-width: 320px;
+  min-width: 100%;
 }
 
 .gan-zhi-relation-table--branch {
