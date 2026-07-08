@@ -71,9 +71,13 @@ button {
 
   .page-bg {
     position: fixed;
-    inset: 0;
+    top: 0;
+    left: 0;
+    right: 0;
+    /* iOS standalone 下 fixed 底边只到安全区边界，需向下覆盖 Home Indicator 区域 */
+    bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
     width: 100%;
-    height: 100%;
+    height: calc(100% + env(safe-area-inset-bottom, 0px));
     z-index: 0;
     background-color: #0a080f;
     background-image: url("/background.webp");
@@ -105,6 +109,20 @@ button {
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
+}
+
+/* 主屏幕书签（standalone PWA）下，让背景覆盖到物理屏幕底部，
+   避免 iOS Home Indicator 安全区露出纯色空当 */
+@media (max-width: 520px), (display-mode: standalone) {
+  .page-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
+    width: 100%;
+    height: calc(100% + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 .welcome-main,
@@ -200,7 +218,7 @@ button {
 
 .daily-yong-shen-result {
   margin-top: 8px;
-  font-size: 48px;
+  font-size: 40px;
   font-weight: 200;
   letter-spacing: 0.12em;
   color: rgba(230, 230, 230, 0.92);
@@ -767,9 +785,8 @@ button {
 }
 
 .gan-zhi-relation-table--horizontal {
-  width: 100%;
+  width: max-content;
   min-width: 100%;
-  table-layout: fixed;
 }
 
 .gan-zhi-relation-table--stem {
@@ -777,7 +794,7 @@ button {
 }
 
 .gan-zhi-relation-table--branch {
-  min-width: 360px;
+  min-width: 440px;
 }
 
 .gan-zhi-relation-row-label {
@@ -1331,6 +1348,10 @@ button {
   justify-content: flex-start;
   overflow-y: auto;
   align-items: stretch;
+}
+
+.review-page .page-main--review {
+  padding-top: 100px;
 }
 
 .profile-calibration-page .page-main--review {
