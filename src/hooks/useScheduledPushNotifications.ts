@@ -21,7 +21,7 @@ type Options = {
   userName: string;
   /** 推送触发时计算并固化当日用神快照 */
   createPushSnapshot: () => PushRecord;
-  onPushTriggered: (nextRecords: PushHistory) => void;
+  onPushTriggered: (nextRecords: PushHistory, ownerUserName: string) => void;
   onOpenDailyPage: () => void;
 };
 
@@ -61,6 +61,7 @@ export function useScheduledPushNotifications({
 
     let timer: number | undefined;
     let cancelled = false;
+    const ownerUserName = userName;
 
     const runCheck = async () => {
       if (cancelled) return;
@@ -78,7 +79,8 @@ export function useScheduledPushNotifications({
       }
 
       const dateKey = formatDateKey(now);
-      const cached = await readCachedPushRecords(userName);
+      const cached = await readCachedPushRecords(ownerUserName);
+      if (cancelled) return;
       const snapshot = cached[dateKey] ?? createPushSnapshotRef.current();
       const nextRecords = tryRecordTodayPush(
         schedule,
@@ -90,8 +92,9 @@ export function useScheduledPushNotifications({
       if (!nextRecords) return;
 
       pushRecordsRef.current = nextRecords;
-      await showDailyYongShenNotification(userName);
-      onPushTriggeredRef.current(nextRecords);
+      await showDailyYongShenNotification(ownerUserName);
+      if (cancelled) return;
+      onPushTriggeredRef.current(nextRecords, ownerUserName);
       onOpenDailyPageRef.current();
     };
 

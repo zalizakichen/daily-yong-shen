@@ -24,7 +24,7 @@ type UseWebPushSyncOptions = {
   adviceProfile: AdviceProfile;
   pushRecords: PushHistory;
   createPushSnapshot: () => PushRecord;
-  onPushRecordsSynced: (records: PushHistory) => void;
+  onPushRecordsSynced: (records: PushHistory, ownerUserName: string) => void;
 };
 
 function recordsChanged(a: PushHistory, b: PushHistory): boolean {
@@ -50,24 +50,27 @@ export function useWebPushSync({
   const createPushSnapshotRef = useRef(createPushSnapshot);
   createPushSnapshotRef.current = createPushSnapshot;
 
-  const applyRecords = (next: PushHistory) => {
-    if (!recordsChanged(pushRecordsRef.current, next)) return;
-    pushRecordsRef.current = next;
-    onSyncRef.current(next);
-  };
-
   useEffect(() => {
     if (!pushEnabledSince) return;
 
     let cancelled = false;
+    const ownerUserName = userName;
+
+    const applyRecords = (next: PushHistory) => {
+      if (cancelled) return;
+      if (!recordsChanged(pushRecordsRef.current, next)) return;
+      pushRecordsRef.current = next;
+      onSyncRef.current(next, ownerUserName);
+    };
 
     const mergeAuthoritativeRecords = async () => {
-      const cached = await readCachedPushRecords(userName);
+      const cached = await readCachedPushRecords(ownerUserName);
+      if (cancelled) return;
       if (Object.keys(cached).length > 0) {
         applyRecords(mergePushRecords(pushRecordsRef.current, cached));
       }
 
-      const remote = await fetchRemotePushRecords(userName);
+      const remote = await fetchRemotePushRecords(ownerUserName);
       if (cancelled) return;
       if (remote && Object.keys(remote).length > 0) {
         applyRecords(mergePushRecords(pushRecordsRef.current, remote));
@@ -88,8 +91,9 @@ export function useWebPushSync({
       const dateKey = formatDateKey(now);
       const snapshot = nextRecords[dateKey];
       if (snapshot) {
-        await writeCachedPushRecord(userName, dateKey, snapshot);
+        await writeCachedPushRecord(ownerUserName, dateKey, snapshot);
       }
+      if (cancelled) return;
       applyRecords(nextRecords);
     };
 
@@ -101,7 +105,7 @@ export function useWebPushSync({
       if (cancelled) return;
 
       const result = await syncPushSubscription({
-        userName,
+        userName: ownerUserName,
         schedule,
         pushEnabledSince,
         profile: adviceProfile,
@@ -120,7 +124,10 @@ export function useWebPushSync({
     const onMessage = (event: MessageEvent) => {
       if (event.data?.type !== "PUSH_RECORD_CACHED") return;
       const messageUserName = event.data.userName;
-      if (typeof messageUserName === "string" && messageUserName !== userName) {
+      if (
+        typeof messageUserName === "string" &&
+        messageUserName !== ownerUserName
+      ) {
         return;
       }
       const dateKey = event.data.dateKey;

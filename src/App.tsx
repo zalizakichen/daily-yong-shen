@@ -187,6 +187,8 @@ export default function App() {
   );
   const pushRecordsRef = useRef(pushRecords);
   pushRecordsRef.current = pushRecords;
+  const userNameRef = useRef(userName);
+  userNameRef.current = userName;
   const [onboardingPageIndex, setOnboardingPageIndex] = useState<number | null>(
     initial.onboardingPageIndex ?? null,
   );
@@ -261,6 +263,7 @@ export default function App() {
 
   const loadProfile = (profile: StoredUserProfile) => {
     const next = applyProfile(profile);
+    pushRecordsRef.current = next.pushRecords;
     setUserName(next.userName);
     setYongShenPath(next.yongShenPath);
     setBirthday(next.birthday);
@@ -325,8 +328,10 @@ export default function App() {
     [adviceProfile],
   );
 
-  const handlePushTriggered = useCallback(
-    (nextRecords: PushHistory) => {
+  const handlePushRecordsSynced = useCallback(
+    (nextRecords: PushHistory, ownerUserName: string) => {
+      if (ownerUserName.trim() !== userNameRef.current.trim()) return;
+
       pushRecordsRef.current = nextRecords;
       setPushRecords(nextRecords);
       persistProfile({ pushRecords: nextRecords });
@@ -343,7 +348,7 @@ export default function App() {
     pushRecords,
     userName,
     createPushSnapshot,
-    onPushTriggered: handlePushTriggered,
+    onPushTriggered: handlePushRecordsSynced,
     onOpenDailyPage: () => setPageIndex(19),
   });
 
@@ -354,7 +359,7 @@ export default function App() {
     adviceProfile,
     pushRecords,
     createPushSnapshot,
-    onPushRecordsSynced: handlePushTriggered,
+    onPushRecordsSynced: handlePushRecordsSynced,
   });
 
   const enableDailyYongShen = async () => {
@@ -459,6 +464,8 @@ export default function App() {
     saveActiveProfile(getStoredProfile());
     const profile = switchToUser(name);
     if (profile) {
+      userNameRef.current = profile.name;
+      pushRecordsRef.current = profile.pushRecords ?? {};
       loadProfile(profile);
       setPageIndex(resolveInitialPageIndex(profile));
     }
