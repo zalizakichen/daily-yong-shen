@@ -813,20 +813,6 @@ button {
   min-width: 28px;
 }
 
-.gan-zhi-relation-table--branch td[colspan="2"] {
-  position: relative;
-}
-
-.gan-zhi-relation-table--branch td[colspan="2"]::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  border-left: 1px dashed rgba(204, 204, 204, 0.35);
-  pointer-events: none;
-}
-
 .gan-zhi-relation-row-label {
   width: 44px;
   min-width: 44px;
