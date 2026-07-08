@@ -91,22 +91,26 @@ export default function GanZhiWuXingPage({ onPrev, onNext }: Props) {
               其实，天干地支还具有阴阳和五行的内涵，干支与阴阳五行的基本关系可以表述为：
             </p>
             <div className="gan-zhi-relation-table-wrap">
-              <table className="gan-zhi-relation-table gan-zhi-relation-table--horizontal gan-zhi-relation-table--stem">
-                <tbody>
-                  <ValueRow label="天干" values={STEM_NAMES} />
-                  <ValueRow label="阴阳" values={STEM_YIN_YANG} />
-                  <SpanRow label="五行" cells={STEM_WU_XING} />
-                </tbody>
-              </table>
+              <div className="gan-zhi-relation-table-track">
+                <table className="gan-zhi-relation-table gan-zhi-relation-table--horizontal gan-zhi-relation-table--stem">
+                  <tbody>
+                    <ValueRow label="天干" values={STEM_NAMES} />
+                    <ValueRow label="阴阳" values={STEM_YIN_YANG} />
+                    <SpanRow label="五行" cells={STEM_WU_XING} />
+                  </tbody>
+                </table>
+              </div>
             </div>
             <div className="gan-zhi-relation-table-wrap">
-              <table className="gan-zhi-relation-table gan-zhi-relation-table--horizontal gan-zhi-relation-table--branch">
-                <tbody>
-                  <ValueRow label="地支" values={BRANCH_NAMES} />
-                  <ValueRow label="阴阳" values={BRANCH_YIN_YANG} />
-                  <SpanRow label="五行" cells={BRANCH_WU_XING} />
-                </tbody>
-              </table>
+              <div className="gan-zhi-relation-table-track">
+                <table className="gan-zhi-relation-table gan-zhi-relation-table--horizontal gan-zhi-relation-table--branch">
+                  <tbody>
+                    <ValueRow label="地支" values={BRANCH_NAMES} />
+                    <ValueRow label="阴阳" values={BRANCH_YIN_YANG} />
+                    <SpanRow label="五行" cells={BRANCH_WU_XING} />
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </article>
