@@ -1,4 +1,5 @@
 import PageNavFooter from "../components/PageNavFooter";
+import HorizontalScrollArea from "../components/HorizontalScrollArea";
 
 type Props = {
   onPrev: () => void;
@@ -99,15 +100,17 @@ export default function GanZhiWuXingPage({ onPrev, onNext }: Props) {
                 </tbody>
               </table>
             </div>
-            <div className="gan-zhi-relation-table-wrap">
-              <table className="gan-zhi-relation-table gan-zhi-relation-table--horizontal gan-zhi-relation-table--branch">
-                <tbody>
-                  <ValueRow label="地支" values={BRANCH_NAMES} />
-                  <ValueRow label="阴阳" values={BRANCH_YIN_YANG} />
-                  <SpanRow label="五行" cells={BRANCH_WU_XING} />
-                </tbody>
-              </table>
-            </div>
+            <HorizontalScrollArea className="gan-zhi-relation-table-wrap gan-zhi-relation-table-wrap--branch">
+              <div className="gan-zhi-relation-table-track">
+                <table className="gan-zhi-relation-table gan-zhi-relation-table--horizontal gan-zhi-relation-table--branch">
+                  <tbody>
+                    <ValueRow label="地支" values={BRANCH_NAMES} />
+                    <ValueRow label="阴阳" values={BRANCH_YIN_YANG} />
+                    <SpanRow label="五行" cells={BRANCH_WU_XING} />
+                  </tbody>
+                </table>
+              </div>
+            </HorizontalScrollArea>
           </div>
         </article>
       </main>

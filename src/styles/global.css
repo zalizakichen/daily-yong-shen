@@ -710,8 +710,19 @@ button {
 .page-main--learn-scroll {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
+  overscroll-behavior-y: contain;
   padding-bottom: 24px;
+}
+
+.gan-zhi-wu-xing-page .page-main--learn-scroll {
+  overflow-x: hidden;
+  min-width: 0;
+}
+
+.gan-zhi-wu-xing-page .learn-article,
+.gan-zhi-wu-xing-page .day-master-block {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .gan-zhi-wu-xing-page .day-master-block,
@@ -730,9 +741,29 @@ button {
 
 .gan-zhi-relation-table-wrap {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   margin-top: 18px;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+}
+
+.gan-zhi-relation-table-wrap--branch {
+  overflow-x: scroll;
+  overflow-y: hidden;
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+  margin-left: -40px;
+  margin-right: -40px;
+  padding-left: 40px;
+  padding-right: 40px;
+  width: auto;
+}
+
+.gan-zhi-relation-table-track {
+  display: inline-block;
+  min-width: 100%;
+  vertical-align: top;
 }
 
 .gan-zhi-relation-table {
@@ -777,7 +808,14 @@ button {
 }
 
 .gan-zhi-relation-table--branch {
-  min-width: 360px;
+  width: max-content;
+  min-width: 100%;
+  table-layout: auto;
+}
+
+.gan-zhi-relation-table--branch th:not(.gan-zhi-relation-row-label),
+.gan-zhi-relation-table--branch td {
+  min-width: 28px;
 }
 
 .gan-zhi-relation-row-label {
