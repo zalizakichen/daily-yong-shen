@@ -113,22 +113,7 @@ function weightedPickAction(
   return actions[actions.length - 1]?.text ?? null;
 }
 
-function createSeededRandom(seed: string): () => number {
-  let state = 0;
-  for (let i = 0; i < seed.length; i += 1) {
-    state = (Math.imul(31, state) + seed.charCodeAt(i)) | 0;
-  }
-  if (state === 0) state = 1;
-
-  return () => {
-    state ^= state << 13;
-    state ^= state >> 17;
-    state ^= state << 5;
-    return ((state >>> 0) % 1_000_000) / 1_000_000;
-  };
-}
-
-export function pickYongShenAction(input: {
+import { buildEngineSeed, createSeededRandom } from "./seededRandom.js";
   yongShen: YongShenOutput;
   gender: string;
   date: Date;

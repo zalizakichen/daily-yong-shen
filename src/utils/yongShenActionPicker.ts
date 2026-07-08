@@ -1,4 +1,5 @@
 import catalog from "../data/yongShenActionCatalog.json";
+import { createSeededRandom } from "../engine/seededRandom";
 import type { GenderValue } from "../data/gender";
 import type { LeisureValue } from "../data/leisure";
 import type { SceneValue } from "../data/scene";
@@ -118,20 +119,7 @@ export function weightedPickAction(
 }
 
 /** 基于日期与用户资料生成稳定随机数，保证同日同用户动作一致（快照写入前） */
-export function createSeededRandom(seed: string): () => number {
-  let state = 0;
-  for (let i = 0; i < seed.length; i += 1) {
-    state = (Math.imul(31, state) + seed.charCodeAt(i)) | 0;
-  }
-  if (state === 0) state = 1;
-
-  return () => {
-    state ^= state << 13;
-    state ^= state >> 17;
-    state ^= state << 5;
-    return ((state >>> 0) % 1_000_000) / 1_000_000;
-  };
-}
+export { createSeededRandom } from "../engine/seededRandom";
 
 export function pickYongShenAction(input: {
   yongShen: YongShenOutput;

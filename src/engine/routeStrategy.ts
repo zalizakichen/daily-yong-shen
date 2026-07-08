@@ -17,8 +17,8 @@ const GUAN_XING: Record<WuXing, WuXing> = {
   土: "木",
 };
 
-function randomPick<T>(items: T[]): T {
-  return items[Math.floor(Math.random() * items.length)];
+function randomPick<T>(items: T[], random: () => number): T {
+  return items[Math.floor(random() * items.length)];
 }
 
 function computeCV(V_final: Record<WuXing, number>): number {
@@ -39,6 +39,7 @@ export function routeStrategy(
   k2: number,
   dayMaster: WuXing,
   allianceMap: Record<WuXing, Alliance>,
+  random: () => number = Math.random,
 ): StrategyResult {
   let maxElement: WuXing = "金";
   let minElement: WuXing = "金";
@@ -148,7 +149,7 @@ export function routeStrategy(
       yongShen = dayMaster;
       reason = `身弱随机策略 (k2=${k2.toFixed(3)})：命主【${dayMaster}】为盘面最弱之气，用神取命主本气。`;
     } else {
-      yongShen = randomPick(allianceElements);
+      yongShen = randomPick(allianceElements, random);
       reason = `身弱随机策略 (k2=${k2.toFixed(3)})：命主非最弱，同党中随机择【${yongShen}】为用神。`;
     }
 
@@ -171,10 +172,10 @@ export function routeStrategy(
 
   if (V_final[yinXing] === maxValue) {
     const candidates = opponentElements.filter((w) => w !== guanXing);
-    yongShen = randomPick(candidates);
+    yongShen = randomPick(candidates, random);
     reason = `身旺随机策略 (k2=${k2.toFixed(3)})：印星【${yinXing}】最旺，异党（除官星【${guanXing}】外）随机择【${yongShen}】为用神。`;
   } else {
-    yongShen = randomPick(opponentElements);
+    yongShen = randomPick(opponentElements, random);
     reason = `身旺随机策略 (k2=${k2.toFixed(3)})：印星非最旺，异党中随机择【${yongShen}】为用神。`;
   }
 

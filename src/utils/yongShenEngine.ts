@@ -1,5 +1,6 @@
 import { Solar } from "lunar-javascript";
 import { calculateDailyYongShenComplete } from "../engine/calculateDailyYongShen";
+import { createSeededRandom } from "../engine/seededRandom";
 import type {
   CalculationResult,
   Direction,
@@ -100,9 +101,13 @@ function toUserProfile(user: UserProfileInput): UserProfile {
 export function calculateDailyYongShen(
   user: UserProfileInput,
   targetDate: Date = new Date(),
+  strategySeed?: string,
 ): EngineOutput {
   const profile = toUserProfile(user);
-  const calculation = calculateDailyYongShenComplete(profile, targetDate);
+  const random = strategySeed
+    ? createSeededRandom(strategySeed)
+    : Math.random;
+  const calculation = calculateDailyYongShenComplete(profile, targetDate, random);
 
   const birthSolar = Solar.fromYmdHms(
     user.birthYear,

@@ -18,6 +18,7 @@ import {
 export function calculateDailyYongShenComplete(
   profile: UserProfile,
   targetDate: Date,
+  random: () => number = Math.random,
 ): CalculationResult {
   const V_base = createEmptyVector();
   const V_adjust = createEmptyVector();
@@ -134,7 +135,13 @@ export function calculateDailyYongShenComplete(
     V_final[w] = Number(V_final[w].toFixed(2));
   });
 
-  const routedResult = routeStrategy(V_final, k2, dayMasterWuXing, allianceMap);
+  const routedResult = routeStrategy(
+    V_final,
+    k2,
+    dayMasterWuXing,
+    allianceMap,
+    random,
+  );
 
   return {
     dayMaster: dayMasterWuXing,

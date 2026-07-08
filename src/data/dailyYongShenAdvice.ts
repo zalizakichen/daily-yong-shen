@@ -19,6 +19,7 @@ import {
 import { buildEngineProfileInput } from "../utils/yongShenInput";
 import { pickYongShenAction } from "../utils/yongShenActionPicker";
 import { formatDateKey } from "../utils/yongShenCalendar";
+import { buildEngineSeed } from "../engine/seededRandom";
 import {
   calculateDailyYongShen,
   type EngineOutput,
@@ -85,6 +86,27 @@ export type DailyYongShenAdvice = {
   engine: EngineOutput;
 };
 
+function buildEngineSeedForProfile(date: Date, profile: AdviceProfile): string {
+  const input = buildEngineProfileInput(
+    profile.birthday,
+    profile.shichenId,
+    profile.gender,
+    profile.fortunateYear,
+    profile.season,
+    profile.direction,
+  );
+
+  return buildEngineSeed(formatDateKey(date), {
+    birthYear: input.birthYear,
+    birthMonth: input.birthMonth,
+    birthDay: input.birthDay,
+    birthHour: input.birthHour,
+    successfulYear: input.successfulYear,
+    comfortableSeason: input.comfortableSeason,
+    favoriteDirection: input.favoriteDirection,
+  });
+}
+
 function buildActionSeed(date: Date, profile: AdviceProfile): string {
   const dateKey = formatDateKey(date);
   return [
@@ -124,7 +146,11 @@ export function resolveDailyYongShenEngine(
     profile.direction,
   );
 
-  return calculateDailyYongShen(input, date);
+  return calculateDailyYongShen(
+    input,
+    date,
+    buildEngineSeedForProfile(date, profile),
+  );
 }
 
 export function resolveDailyYongShen(

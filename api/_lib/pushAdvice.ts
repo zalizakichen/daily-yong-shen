@@ -1,4 +1,5 @@
 import { pickYongShenAction } from "./yongShenActionPicker.js";
+import { buildEngineSeed, createSeededRandom } from "./seededRandom.js";
 
 /**
  * Vercel serverless 专用：不 import src/，避免 cron 动态加载失败。
@@ -168,11 +169,11 @@ const GUAN_XING: Record<WuXing, WuXing> = {
   金: "火", 木: "金", 水: "土", 火: "水", 土: "木",
 };
 
-function randomPick<T>(items: T[]): T {
+function randomPick<T>(items: T[], random: () => number): T {
   if (items.length === 0) {
     throw new Error("randomPick called with empty items");
   }
-  return items[Math.floor(Math.random() * items.length)];
+  return items[Math.floor(random() * items.length)];
 }
 
 function computeCV(V_final: Record<WuXing, number>): number {
@@ -190,6 +191,7 @@ function routeStrategy(
   k2: number,
   dayMaster: WuXing,
   allianceMap: Record<WuXing, Alliance>,
+  random: () => number = Math.random,
 ) {
   let maxElement: WuXing = "金";
   let minElement: WuXing = "金";
@@ -265,7 +267,7 @@ function routeStrategy(
       yongShen = dayMaster;
       reason = `身弱随机策略 (k2=${k2.toFixed(3)})：命主【${dayMaster}】为盘面最弱之气，用神取命主本气。`;
     } else {
-      yongShen = randomPick(allianceElements);
+      yongShen = randomPick(allianceElements, random);
       reason = `身弱随机策略 (k2=${k2.toFixed(3)})：命主非最弱，同党中随机择【${yongShen}】为用神。`;
     }
     return { strategy: "随机策略-身弱", yongShen, jiShen: maxElement, reason };
@@ -280,10 +282,10 @@ function routeStrategy(
   let reason: string;
   if (V_final[yinXing] === maxValue) {
     const candidates = opponentElements.filter((w) => w !== guanXing);
-    yongShen = randomPick(candidates);
+    yongShen = randomPick(candidates, random);
     reason = `身旺随机策略 (k2=${k2.toFixed(3)})：印星【${yinXing}】最旺，异党（除官星【${guanXing}】外）随机择【${yongShen}】为用神。`;
   } else {
-    yongShen = randomPick(opponentElements);
+    yongShen = randomPick(opponentElements, random);
     reason = `身旺随机策略 (k2=${k2.toFixed(3)})：印星非最旺，异党中随机择【${yongShen}】为用神。`;
   }
   return { strategy: "随机策略-身旺", yongShen, jiShen: maxElement, reason };
@@ -307,7 +309,11 @@ function buildEngineInput(profile: ServerAdviceProfile) {
 async function calculateDailyYongShenComplete(
   profile: ReturnType<typeof buildEngineInput>,
   targetDate: Date,
+  strategySeed?: string,
 ) {
+  const random = strategySeed
+    ? createSeededRandom(strategySeed)
+    : Math.random;
   const Solar = await loadSolar();
   const V_base = createEmptyVector();
   const V_adjust = createEmptyVector();
@@ -403,7 +409,7 @@ async function calculateDailyYongShenComplete(
     V_final[w] = Number(V_final[w].toFixed(2));
   });
 
-  const decision = routeStrategy(V_final, k2, dayMasterWuXing, allianceMap);
+  const decision = routeStrategy(V_final, k2, dayMasterWuXing, allianceMap, random);
   return { dayMaster: dayMasterWuXing, k1, k2, decision };
 }
 
@@ -412,9 +418,18 @@ export function dateFromDateKey(dateKey: string): Date {
   return new Date(year, month - 1, day, 12, 0, 0);
 }
 
-async function computePushAdvice(profile: ServerAdviceProfile, targetDate: Date) {
+async function computePushAdvice(
+  profile: ServerAdviceProfile,
+  targetDate: Date,
+  dateKey: string,
+) {
   const engineInput = buildEngineInput(profile);
-  const { decision } = await calculateDailyYongShenComplete(engineInput, targetDate);
+  const strategySeed = buildEngineSeed(dateKey, engineInput);
+  const { decision } = await calculateDailyYongShenComplete(
+    engineInput,
+    targetDate,
+    strategySeed,
+  );
   const wuXing = decision.yongShen;
   const tone = wuXing === "均衡" ? BALANCED_TONE : ELEMENT_TONE[wuXing];
   const userElement =
@@ -456,7 +471,7 @@ export async function buildPushNotificationContent(
   }
 
   const targetDate = dateFromDateKey(dateKey);
-  const advice = await computePushAdvice(profile, targetDate);
+  const advice = await computePushAdvice(profile, targetDate, dateKey);
   const action = pickYongShenAction({
     yongShen: advice.wuXing,
     gender: profile.gender,
