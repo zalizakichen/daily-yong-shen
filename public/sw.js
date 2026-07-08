@@ -27,13 +27,15 @@ self.addEventListener("push", (event) => {
 
   if (
     typeof dateKey === "string" &&
+    typeof pushPayload.userName === "string" &&
     pushRecord &&
     typeof pushRecord === "object"
   ) {
+    const cachePath = `/__push-record__/${encodeURIComponent(pushPayload.userName)}/${dateKey}`;
     tasks.push(
       caches.open(cacheName).then((cache) =>
         cache.put(
-          `/__push-record__/${dateKey}`,
+          cachePath,
           new Response(JSON.stringify(pushRecord), {
             headers: { "Content-Type": "application/json" },
           }),
@@ -46,6 +48,7 @@ self.addEventListener("push", (event) => {
           for (const client of windowClients) {
             client.postMessage({
               type: "PUSH_RECORD_CACHED",
+              userName: pushPayload.userName,
               dateKey,
               pushRecord,
             });

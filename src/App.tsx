@@ -455,6 +455,8 @@ export default function App() {
   };
 
   const handleSelectUser = (name: string) => {
+    if (name.trim() === userName.trim()) return;
+    saveActiveProfile(getStoredProfile());
     const profile = switchToUser(name);
     if (profile) {
       loadProfile(profile);
@@ -819,6 +821,7 @@ export default function App() {
       case 18:
         return (
           <YongShenCalendarPage
+            key={userName}
             birthday={birthday}
             shichenId={shichenId}
             gender={gender}

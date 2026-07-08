@@ -78,7 +78,7 @@ export function useScheduledPushNotifications({
       }
 
       const dateKey = formatDateKey(now);
-      const cached = await readCachedPushRecords();
+      const cached = await readCachedPushRecords(userName);
       const snapshot = cached[dateKey] ?? createPushSnapshotRef.current();
       const nextRecords = tryRecordTodayPush(
         schedule,

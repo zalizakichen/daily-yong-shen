@@ -162,8 +162,10 @@ export async function syncPushSubscription(input: {
   }
 }
 
-export async function fetchRemotePushRecords(): Promise<PushHistory | null> {
-  if (!("PushManager" in window)) return null;
+export async function fetchRemotePushRecords(
+  userName: string,
+): Promise<PushHistory | null> {
+  if (!userName.trim() || !("PushManager" in window)) return null;
 
   const registration = await navigator.serviceWorker.ready.catch(() => null);
   if (!registration) return null;
@@ -172,7 +174,9 @@ export async function fetchRemotePushRecords(): Promise<PushHistory | null> {
   if (!subscription?.endpoint) return null;
 
   try {
-    const url = `/api/push/records?endpoint=${encodeURIComponent(subscription.endpoint)}`;
+    const url =
+      `/api/push/records?endpoint=${encodeURIComponent(subscription.endpoint)}` +
+      `&userName=${encodeURIComponent(userName.trim())}`;
     const response = await fetch(url);
     if (!response.ok) return null;
     const data = (await response.json()) as { pushRecords?: PushHistory };

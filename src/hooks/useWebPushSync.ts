@@ -62,12 +62,12 @@ export function useWebPushSync({
     let cancelled = false;
 
     const mergeAuthoritativeRecords = async () => {
-      const cached = await readCachedPushRecords();
+      const cached = await readCachedPushRecords(userName);
       if (Object.keys(cached).length > 0) {
         applyRecords(mergePushRecords(pushRecordsRef.current, cached));
       }
 
-      const remote = await fetchRemotePushRecords();
+      const remote = await fetchRemotePushRecords(userName);
       if (cancelled) return;
       if (remote && Object.keys(remote).length > 0) {
         applyRecords(mergePushRecords(pushRecordsRef.current, remote));
@@ -88,7 +88,7 @@ export function useWebPushSync({
       const dateKey = formatDateKey(now);
       const snapshot = nextRecords[dateKey];
       if (snapshot) {
-        await writeCachedPushRecord(dateKey, snapshot);
+        await writeCachedPushRecord(userName, dateKey, snapshot);
       }
       applyRecords(nextRecords);
     };
@@ -119,6 +119,10 @@ export function useWebPushSync({
 
     const onMessage = (event: MessageEvent) => {
       if (event.data?.type !== "PUSH_RECORD_CACHED") return;
+      const messageUserName = event.data.userName;
+      if (typeof messageUserName === "string" && messageUserName !== userName) {
+        return;
+      }
       const dateKey = event.data.dateKey;
       const pushRecord = event.data.pushRecord as PushRecord | undefined;
       if (typeof dateKey !== "string" || !pushRecord) return;

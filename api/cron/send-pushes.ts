@@ -3,6 +3,10 @@ import {
   buildPushNotificationContent,
   type PushRecord,
 } from "../_lib/pushAdvice.js";
+import {
+  getPushRecordsForUser,
+  upsertPushRecordForUser,
+} from "../_lib/pushRecordsByUser.js";
 
 type WeekdayValue =
   | "mon"
@@ -41,6 +45,7 @@ type StoredPushSubscription = {
   pushEnabledSince: string;
   profile: ServerAdviceProfile;
   pushRecords: PushHistory;
+  pushRecordsByUser?: Record<string, PushHistory>;
   updatedAt: string;
 };
 
@@ -111,16 +116,28 @@ async function removeSubscription(id: string): Promise<void> {
 
 async function updatePushRecords(
   id: string,
-  pushRecords: PushHistory,
+  userName: string,
+  dateKey: string,
+  snapshot: PushRecord,
 ): Promise<void> {
   const existing = await getSubscription(id);
   if (!existing) return;
+
+  const pushRecordsByUser = upsertPushRecordForUser(
+    existing,
+    userName,
+    dateKey,
+    snapshot,
+  );
+  const pushRecords = pushRecordsByUser[userName] ?? {};
+
   await upstashCommand(
     "SET",
     `push:sub:${id}`,
     JSON.stringify({
       ...existing,
       pushRecords,
+      pushRecordsByUser,
       updatedAt: new Date().toISOString(),
     }),
   );
@@ -288,7 +305,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     for (const record of subscriptions) {
       try {
-        const pushHistory = Object.keys(record.pushRecords ?? {});
+        const userPushRecords = getPushRecordsForUser(record, record.userName);
+        const pushHistory = Object.keys(userPushRecords);
         const shouldFire = shouldSendDailyPush(
           record.schedule,
           record.pushEnabledSince,
@@ -315,14 +333,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
             payload: {
               type: "daily-yong-shen",
               dateKey,
+              userName: record.userName,
               pushRecord: snapshot,
             },
           });
 
-          await updatePushRecords(record.id, {
-            ...(record.pushRecords ?? {}),
-            [dateKey]: snapshot,
-          });
+          await updatePushRecords(record.id, record.userName, dateKey, snapshot);
           sent += 1;
         } catch (error) {
           const statusCode =

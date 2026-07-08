@@ -1,4 +1,8 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import {
+  getPushRecordsForUser,
+  mergePushRecordsForUser,
+} from "../_lib/pushRecordsByUser.js";
 
 type PushHistory = Record<string, unknown>;
 type ScheduleValue = { weekdays: string[]; timeSlots: string[] };
@@ -20,6 +24,7 @@ type SubscribeRequestBody = {
 type StoredPushSubscription = SubscribeRequestBody & {
   id: string;
   pushRecords: PushHistory;
+  pushRecordsByUser?: Record<string, PushHistory>;
   updatedAt: string;
 };
 
@@ -85,15 +90,17 @@ async function upsertSubscription(
     existingRaw && typeof existingRaw === "string"
       ? (JSON.parse(existingRaw) as StoredPushSubscription)
       : null;
-  // 服务端 Cron 写入的快照优先，避免客户端 backfill 随机结果覆盖推送内容
-  const pushRecords: PushHistory = {
-    ...(body.pushRecords ?? {}),
-    ...(existing?.pushRecords ?? {}),
-  };
+  const pushRecordsByUser = mergePushRecordsForUser(
+    existing,
+    body.userName,
+    body.pushRecords,
+  );
+  const pushRecords = pushRecordsByUser[body.userName] ?? {};
   const record: StoredPushSubscription = {
     ...body,
     id,
     pushRecords,
+    pushRecordsByUser,
     updatedAt: new Date().toISOString(),
   };
   await upstashCommand("SET", subscriptionKey(id), JSON.stringify(record));

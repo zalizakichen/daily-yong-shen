@@ -1,9 +1,12 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { getPushRecordsForUser } from "../_lib/pushRecordsByUser.js";
 
 type PushHistory = Record<string, unknown>;
 type StoredPushSubscription = {
   id: string;
+  userName: string;
   pushRecords: PushHistory;
+  pushRecordsByUser?: Record<string, PushHistory>;
 };
 
 function getUpstashConfig(): { url: string; token: string } | null {
@@ -66,8 +69,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const endpoint = req.query.endpoint;
+  const userName = req.query.userName;
   if (typeof endpoint !== "string" || !endpoint) {
     res.status(400).json({ error: "Missing endpoint" });
+    return;
+  }
+  if (typeof userName !== "string" || !userName.trim()) {
+    res.status(400).json({ error: "Missing userName" });
     return;
   }
 
@@ -83,7 +91,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       res.status(404).json({ error: "Subscription not found" });
       return;
     }
-    res.status(200).json({ pushRecords: record.pushRecords });
+    res.status(200).json({
+      pushRecords: getPushRecordsForUser(record, userName.trim()),
+    });
   } catch (error) {
     console.error("Failed to load push records", error);
     res.status(500).json({ error: "Failed to load push records" });
