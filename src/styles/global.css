@@ -71,13 +71,9 @@ button {
 
   .page-bg {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    /* iOS standalone 下 fixed 底边只到安全区边界，需向下覆盖 Home Indicator 区域 */
-    bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
+    inset: 0;
     width: 100%;
-    height: calc(100% + env(safe-area-inset-bottom, 0px));
+    height: 100%;
     z-index: 0;
     background-color: #0a080f;
     background-image: url("/background.webp");
@@ -109,20 +105,6 @@ button {
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
-}
-
-/* 主屏幕书签（standalone PWA）下，让背景覆盖到物理屏幕底部，
-   避免 iOS Home Indicator 安全区露出纯色空当 */
-@media (max-width: 520px), (display-mode: standalone) {
-  .page-bg {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
-    width: 100%;
-    height: calc(100% + env(safe-area-inset-bottom, 0px));
-  }
 }
 
 .welcome-main,
@@ -726,23 +708,15 @@ button {
 }
 
 .page-main--learn-scroll {
-  overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   padding-bottom: 24px;
-  min-width: 0;
 }
 
 .gan-zhi-wu-xing-page .day-master-block,
 .yong-shen-example-page .day-master-block {
   max-width: none;
-}
-
-.gan-zhi-wu-xing-page .learn-article,
-.gan-zhi-wu-xing-page .day-master-block {
-  min-width: 0;
-  max-width: 100%;
 }
 
 .yong-shen-example-page .day-master-block > .day-master-desc:first-child {
@@ -756,26 +730,9 @@ button {
 
 .gan-zhi-relation-table-wrap {
   width: 100%;
-  max-width: 100%;
-  min-width: 0;
   margin-top: 18px;
-  overflow-x: scroll;
-  overflow-y: hidden;
+  overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  overscroll-behavior-x: contain;
-}
-
-.gan-zhi-wu-xing-page .gan-zhi-relation-table-wrap {
-  margin-left: -40px;
-  margin-right: -40px;
-  padding-left: 40px;
-  padding-right: 40px;
-  width: auto;
-}
-
-.gan-zhi-relation-table-track {
-  width: max-content;
-  min-width: 100%;
 }
 
 .gan-zhi-relation-table {
@@ -811,6 +768,8 @@ button {
 
 .gan-zhi-relation-table--horizontal {
   width: 100%;
+  min-width: 100%;
+  table-layout: fixed;
 }
 
 .gan-zhi-relation-table--stem {
@@ -818,12 +777,7 @@ button {
 }
 
 .gan-zhi-relation-table--branch {
-  min-width: 520px;
-}
-
-.gan-zhi-relation-table--branch th:not(.gan-zhi-relation-row-label),
-.gan-zhi-relation-table--branch td {
-  min-width: 28px;
+  min-width: 360px;
 }
 
 .gan-zhi-relation-row-label {
