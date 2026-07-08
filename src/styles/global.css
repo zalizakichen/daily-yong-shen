@@ -1918,20 +1918,20 @@ button {
 }
 
 .learn-inline-action {
-  display: inline;
-  padding: 0;
+  display: inline-block;
+  padding: 0 0 12px;
   margin: 0;
   border: none;
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.22);
   background: none;
   cursor: pointer;
   vertical-align: baseline;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
+  text-decoration: none;
 }
 
 .learn-title-inline.learn-inline-action:hover {
   opacity: 0.85;
+  border-bottom-color: rgba(255, 255, 255, 0.35);
 }
 
 .page-main--calendar {
