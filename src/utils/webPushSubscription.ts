@@ -66,6 +66,10 @@ function subscriptionToPayload(
   };
 }
 
+const VAPID_KEY_STORAGE = "daily-yong-shen:vapid-public-key";
+const SUBSCRIPTION_REFRESH_STORAGE = "daily-yong-shen:push-sub-refreshed-at";
+const SUBSCRIPTION_REFRESH_INTERVAL_MS = 3 * 24 * 60 * 60 * 1000;
+
 async function fetchVapidPublicKey(): Promise<string | null> {
   try {
     const response = await fetch("/api/push/vapid-public-key");
@@ -77,7 +81,57 @@ async function fetchVapidPublicKey(): Promise<string | null> {
   }
 }
 
-export async function subscribeToWebPush(): Promise<PushSubscription | null> {
+async function isSubscriptionRegisteredOnServer(
+  endpoint: string,
+): Promise<boolean | null> {
+  try {
+    const response = await fetch(
+      `/api/push/subscription-status?endpoint=${encodeURIComponent(endpoint)}`,
+    );
+    if (!response.ok) return null;
+    const data = (await response.json()) as { registered?: boolean };
+    return data.registered === true;
+  } catch {
+    return null;
+  }
+}
+
+function shouldProactivelyRefreshSubscription(): boolean {
+  try {
+    const raw = localStorage.getItem(SUBSCRIPTION_REFRESH_STORAGE);
+    if (!raw) return false;
+    const lastRefresh = Number(raw);
+    if (!Number.isFinite(lastRefresh) || lastRefresh <= 0) return false;
+    return Date.now() - lastRefresh >= SUBSCRIPTION_REFRESH_INTERVAL_MS;
+  } catch {
+    return false;
+  }
+}
+
+function markSubscriptionRefreshed(): void {
+  try {
+    localStorage.setItem(SUBSCRIPTION_REFRESH_STORAGE, String(Date.now()));
+  } catch {
+    /* ignore */
+  }
+}
+
+async function createFreshSubscription(
+  registration: ServiceWorkerRegistration,
+  publicKey: string,
+): Promise<PushSubscription | null> {
+  const subscription = await registration.pushManager.subscribe({
+    userVisibleOnly: true,
+    applicationServerKey: urlBase64ToUint8Array(publicKey),
+  });
+  localStorage.setItem(VAPID_KEY_STORAGE, publicKey);
+  markSubscriptionRefreshed();
+  return subscription;
+}
+
+export async function subscribeToWebPush(options?: {
+  forceRefresh?: boolean;
+}): Promise<PushSubscription | null> {
   if (!("PushManager" in window)) return null;
 
   const permission = await requestNotificationPermission();
@@ -90,40 +144,50 @@ export async function subscribeToWebPush(): Promise<PushSubscription | null> {
   if (!publicKey) return null;
 
   const existing = await registration.pushManager.getSubscription();
-  if (existing) return existing;
+  const storedVapidKey = localStorage.getItem(VAPID_KEY_STORAGE);
+  const vapidKeyChanged = Boolean(storedVapidKey && storedVapidKey !== publicKey);
+  const expired =
+    existing?.expirationTime !== null &&
+    existing?.expirationTime !== undefined &&
+    existing.expirationTime <= Date.now();
+  const registeredOnServer = existing
+    ? await isSubscriptionRegisteredOnServer(existing.endpoint)
+    : null;
+  const needsRefresh =
+    options?.forceRefresh === true ||
+    vapidKeyChanged ||
+    expired ||
+    registeredOnServer === false ||
+    (existing !== null && shouldProactivelyRefreshSubscription());
 
-  return registration.pushManager.subscribe({
-    userVisibleOnly: true,
-    applicationServerKey: urlBase64ToUint8Array(publicKey),
-  });
+  if (existing && needsRefresh) {
+    try {
+      await existing.unsubscribe();
+    } catch {
+      /* ignore */
+    }
+  }
+
+  if (existing && !needsRefresh) {
+    if (!localStorage.getItem(SUBSCRIPTION_REFRESH_STORAGE)) {
+      markSubscriptionRefreshed();
+    }
+    return existing;
+  }
+
+  return createFreshSubscription(registration, publicKey);
 }
 
-export async function syncPushSubscription(input: {
-  userName: string;
-  schedule: ScheduleValue;
-  pushEnabledSince: string;
-  profile: AdviceProfile;
-  pushRecords: PushHistory;
-}): Promise<{ pushRecords?: PushHistory; synced: boolean }> {
-  if (!input.pushEnabledSince) {
-    return { synced: false };
-  }
-
-  if (getNotificationPermission() !== "granted") {
-    return { synced: false };
-  }
-
-  let subscription: PushSubscription | null = null;
-  try {
-    subscription = await subscribeToWebPush();
-  } catch {
-    return { synced: false };
-  }
-
-  if (!subscription) {
-    return { synced: false };
-  }
-
+async function postPushSubscription(
+  subscription: PushSubscription,
+  input: {
+    userName: string;
+    schedule: ScheduleValue;
+    pushEnabledSince: string;
+    profile: AdviceProfile;
+    pushRecords: PushHistory;
+  },
+): Promise<{ pushRecords?: PushHistory; synced: boolean }> {
   const body: SubscribeRequestBody = {
     subscription: subscriptionToPayload(subscription),
     userName: input.userName,
@@ -160,6 +224,54 @@ export async function syncPushSubscription(input: {
   } catch {
     return { synced: false };
   }
+}
+
+export async function syncPushSubscription(input: {
+  userName: string;
+  schedule: ScheduleValue;
+  pushEnabledSince: string;
+  profile: AdviceProfile;
+  pushRecords: PushHistory;
+  forceRefresh?: boolean;
+}): Promise<{ pushRecords?: PushHistory; synced: boolean }> {
+  if (!input.pushEnabledSince) {
+    return { synced: false };
+  }
+
+  if (getNotificationPermission() !== "granted") {
+    return { synced: false };
+  }
+
+  let subscription: PushSubscription | null = null;
+  try {
+    subscription = await subscribeToWebPush({
+      forceRefresh: input.forceRefresh === true,
+    });
+  } catch {
+    return { synced: false };
+  }
+
+  if (!subscription) {
+    return { synced: false };
+  }
+
+  let result = await postPushSubscription(subscription, input);
+  if (result.synced) {
+    return result;
+  }
+
+  try {
+    subscription = await subscribeToWebPush({ forceRefresh: true });
+  } catch {
+    return { synced: false };
+  }
+
+  if (!subscription) {
+    return { synced: false };
+  }
+
+  result = await postPushSubscription(subscription, input);
+  return result;
 }
 
 export async function fetchRemotePushRecords(

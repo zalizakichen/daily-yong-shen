@@ -104,7 +104,7 @@ export function useWebPushSync({
       await runBackfillIfNeeded();
       if (cancelled) return;
 
-      const result = await syncPushSubscription({
+      let result = await syncPushSubscription({
         userName: ownerUserName,
         schedule,
         pushEnabledSince,
@@ -113,6 +113,18 @@ export function useWebPushSync({
       });
 
       if (cancelled) return;
+
+      if (!result.synced) {
+        result = await syncPushSubscription({
+          userName: ownerUserName,
+          schedule,
+          pushEnabledSince,
+          profile: adviceProfile,
+          pushRecords: pushRecordsRef.current,
+          forceRefresh: true,
+        });
+        if (cancelled) return;
+      }
 
       if (result.pushRecords) {
         applyRecords(
