@@ -11,7 +11,7 @@ export type WeekdayValue =
 export type TimeSlotValue = "08:00";
 
 export const DAILY_PUSH_TIME: TimeSlotValue = "08:00";
-export const DAILY_PUSH_TIME_LABEL = "08:00（北京时间）";
+export const DAILY_PUSH_TIME_LABEL = "当日8:00推送";
 
 export const WEEKDAY_OPTIONS: { value: WeekdayValue; label: string }[] = [
   { value: "mon", label: "每周一" },
