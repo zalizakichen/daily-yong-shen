@@ -72,6 +72,15 @@ export function isTodayScheduledPushDay(
   return getTodayPushDateTime(schedule, now) !== null;
 }
 
+/** 今日 08:00 已过，且用户在当日推送时刻前已开启预约 */
+export function wasEligibleForTodayScheduledPush(
+  pushEnabledSince: string | null,
+  now: Date = new Date(),
+): boolean {
+  if (!pushEnabledSince) return false;
+  return pushEnabledSince < formatDateKey(now);
+}
+
 /** 今日 08:00 已过，应展示当日用神 */
 export function hasTodayScheduledPushPassed(
   schedule: ScheduleValue,
@@ -84,6 +93,10 @@ export function hasTodayScheduledPushPassed(
 
   const pushTime = getTodayPushDateTime(schedule, now);
   if (!pushTime) return false;
+
+  if (!wasEligibleForTodayScheduledPush(pushEnabledSince, now)) {
+    return false;
+  }
 
   return now.getTime() >= pushTime.getTime();
 }

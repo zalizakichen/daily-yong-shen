@@ -76,9 +76,9 @@ button {
     height: 100%;
     z-index: 0;
     background-color: #0a080f;
-    background-image: url("/background.webp");
+    background-image: url("/background.png");
     background-size: cover;
-    background-position: center center;
+    background-position: center bottom;
     background-repeat: no-repeat;
   }
 }
@@ -101,9 +101,9 @@ button {
   pointer-events: none;
   user-select: none;
   background-color: #0a080f;
-  background-image: url("/background.webp");
+  background-image: url("/background.png");
   background-size: cover;
-  background-position: center center;
+  background-position: center bottom;
   background-repeat: no-repeat;
 }
 
