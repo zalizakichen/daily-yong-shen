@@ -15,7 +15,9 @@ export default function YongShenExampleDefinitionPage({
         <article className="learn-article">
           <div className="day-master-block">
             <p className="day-master-desc">
-              当然，本例只用了最简单的推理，但总之，
+              当然，本例只用了最简单的推理。
+              <br />
+              但总之，
               <span className="learn-title-inline">用神</span>
               就是八字命局中用来平衡五行、化解矛盾，从而对命主起到最关键补救和帮扶作用的「核心五行」。
             </p>
