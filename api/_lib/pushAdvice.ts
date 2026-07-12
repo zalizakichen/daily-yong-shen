@@ -42,6 +42,7 @@ export type PushRecord = {
   title: string;
   summary: string;
   detail: string;
+  deliveredBy?: "push" | "backfill" | "local";
 };
 
 const SHICHEN_HOUR: Record<string, number> = {
@@ -500,6 +501,7 @@ export async function buildPushNotificationContent(
       title: advice.title,
       summary: advice.summary,
       detail: advice.detail,
+      deliveredBy: "push",
     },
   };
 }

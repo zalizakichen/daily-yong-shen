@@ -68,7 +68,7 @@ function subscriptionToPayload(
 
 const VAPID_KEY_STORAGE = "daily-yong-shen:vapid-public-key";
 const SUBSCRIPTION_REFRESH_STORAGE = "daily-yong-shen:push-sub-refreshed-at";
-const SUBSCRIPTION_REFRESH_INTERVAL_MS = 3 * 24 * 60 * 60 * 1000;
+const SUBSCRIPTION_REFRESH_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
 async function fetchVapidPublicKey(): Promise<string | null> {
   try {

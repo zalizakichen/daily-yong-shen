@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { AdviceProfile } from "../data/dailyYongShenAdvice";
 import {
   tryBackfillTodayPush,
+  pushRecordsForServerSync,
   type PushHistory,
   type PushRecord,
 } from "../data/pushHistory";
@@ -83,7 +84,10 @@ export function useWebPushSync({
         schedule,
         pushEnabledSince,
         pushRecordsRef.current,
-        createPushSnapshotRef.current(),
+        {
+          ...createPushSnapshotRef.current(),
+          deliveredBy: "backfill",
+        },
         now,
       );
       if (!nextRecords) return;
@@ -97,32 +101,43 @@ export function useWebPushSync({
       applyRecords(nextRecords);
     };
 
-    const sync = async () => {
-      await mergeAuthoritativeRecords();
-      if (cancelled) return;
-
-      await runBackfillIfNeeded();
-      if (cancelled) return;
-
-      let result = await syncPushSubscription({
+    const syncSubscription = async (forceRefresh = false) => {
+      return syncPushSubscription({
         userName: ownerUserName,
         schedule,
         pushEnabledSince,
         profile: adviceProfile,
-        pushRecords: pushRecordsRef.current,
+        pushRecords: pushRecordsForServerSync(pushRecordsRef.current),
+        forceRefresh,
       });
+    };
 
+    const sync = async () => {
+      await mergeAuthoritativeRecords();
+      if (cancelled) return;
+
+      let result = await syncSubscription();
       if (cancelled) return;
 
       if (!result.synced) {
-        result = await syncPushSubscription({
-          userName: ownerUserName,
-          schedule,
-          pushEnabledSince,
-          profile: adviceProfile,
-          pushRecords: pushRecordsRef.current,
-          forceRefresh: true,
-        });
+        result = await syncSubscription(true);
+        if (cancelled) return;
+      }
+
+      if (result.pushRecords) {
+        applyRecords(
+          mergePushRecords(pushRecordsRef.current, result.pushRecords),
+        );
+      }
+
+      await runBackfillIfNeeded();
+      if (cancelled) return;
+
+      result = await syncSubscription();
+      if (cancelled) return;
+
+      if (!result.synced) {
+        result = await syncSubscription(true);
         if (cancelled) return;
       }
 

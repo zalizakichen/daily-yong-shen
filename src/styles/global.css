@@ -87,6 +87,7 @@ button {
   position: relative;
   width: 100%;
   height: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -118,12 +119,16 @@ button {
 .welcome-main,
 .page-main {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 36px;
   padding: 0 40px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
 }
 
 .option-group {
@@ -375,12 +380,8 @@ button {
 }
 
 .welcome-back-actions-scroll {
-  flex: 1;
-  min-height: 0;
+  flex: 0 0 auto;
   width: 100%;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -400,8 +401,7 @@ button {
 .page-main--welcome-back {
   justify-content: flex-start;
   padding-top: calc(14vh + 10%);
-  padding-bottom: 0;
-  overflow: hidden;
+  padding-bottom: 48px;
   gap: 0;
 }
 
@@ -409,6 +409,7 @@ button {
   align-items: stretch;
   justify-content: flex-start;
   padding-top: calc(14vh + 6%);
+  padding-bottom: 24px;
   gap: 0;
 }
 
@@ -708,9 +709,6 @@ button {
 }
 
 .page-main--learn-scroll {
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-y: contain;
   padding-bottom: 24px;
 }
 
@@ -923,7 +921,6 @@ button {
 .page-main--wu-xing-ring {
   gap: 20px;
   padding-top: calc(14vh + 6%);
-  overflow-y: auto;
 }
 
 .wu-xing-relations-page .day-master-block > .day-master-desc:first-child {
@@ -1299,6 +1296,7 @@ button {
 }
 
 .schedule-footer {
+  flex-shrink: 0;
   position: relative;
   z-index: 1;
   display: flex;
@@ -1507,6 +1505,7 @@ button {
   position: relative;
   z-index: 1;
   height: 100%;
+  min-height: 0;
   width: 100%;
 }
 
@@ -1581,6 +1580,7 @@ button {
 }
 
 .page-footer {
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2362,4 +2362,114 @@ button {
 
 .push-feedback-save:not(:disabled):hover {
   background: rgba(255, 255, 255, 0.1);
+}
+
+/* Page-specific typography: +1 step on selected copy */
+.daily-yong-shen-page .typewriter-title--welcome-back {
+  font-size: 20px;
+}
+
+.welcome-back-page .action-btn--welcome-back-profile,
+.welcome-back-page .action-btn--welcome-back-resume {
+  font-size: 15px;
+}
+
+.welcome-back-page .action-btn--welcome-back-user {
+  font-size: 13px;
+}
+
+.question-page .option-btn {
+  font-size: 16px;
+}
+
+.wu-xing-intro-page .day-master-desc {
+  font-size: 15px;
+}
+
+.wu-xing-ring-page .wu-xing-ring-instruction.day-master-desc {
+  font-size: 15px;
+}
+
+.wu-xing-relations-page .day-master-desc {
+  font-size: 15px;
+}
+
+.wu-xing-relations-page .learn-title--suffix {
+  font-size: 26px;
+}
+
+.gan-zhi-fill-page .day-master-block > .day-master-desc:not(:first-child) {
+  font-size: 15px;
+}
+
+.gan-zhi-jiri-page .day-master-block > .day-master-desc:not(:first-child) {
+  font-size: 15px;
+}
+
+.ba-zi-method-page .day-master-block:last-of-type .day-master-desc {
+  font-size: 15px;
+}
+
+.gan-zhi-month-page .day-master-desc {
+  font-size: 15px;
+}
+
+.gan-zhi-month-page .learn-tip-trigger {
+  font-size: 14px;
+}
+
+.gan-zhi-month-page .learn-tip-dialog-text {
+  font-size: 15px;
+}
+
+.gan-zhi-day-page .day-master-desc {
+  font-size: 15px;
+}
+
+.gan-zhi-day-page .day-master-desc .learn-title-inline {
+  font-size: 26px;
+}
+
+.gan-zhi-day-page .wheel-picker-wrap--inline .wheel-item {
+  font-size: 16px;
+}
+
+.gan-zhi-day-page .wu-xing-ring-error {
+  font-size: 14px;
+}
+
+.gan-zhi-hour-page .day-master-desc {
+  font-size: 15px;
+}
+
+.gan-zhi-wu-xing-page .day-master-desc {
+  font-size: 15px;
+}
+
+.yong-shen-example-page:has(.learn-title) .day-master-desc {
+  font-size: 15px;
+}
+
+.yong-shen-example-page:has(.wu-xing-ring-diagram--interactive)
+  .day-master-block
+  > .day-master-desc:first-child {
+  font-size: 15px;
+}
+
+.yong-shen-example-page:has(.wu-xing-ring-diagram--review) .day-master-desc {
+  font-size: 15px;
+}
+
+.yong-shen-example-page:has(.learn-inline-action) .day-master-desc {
+  font-size: 15px;
+}
+
+.yong-shen-example-page:has(.learn-inline-action)
+  .day-master-desc
+  .learn-title-inline:not(.learn-inline-action) {
+  font-size: 26px;
+}
+
+.yong-shen-example-page:has(.learn-inline-action) .learn-inline-action {
+  font-size: 26px;
 }

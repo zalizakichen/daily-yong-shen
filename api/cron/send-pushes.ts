@@ -3,6 +3,7 @@ import {
   buildPushNotificationContent,
   type PushRecord,
 } from "../_lib/pushAdvice.js";
+import { wasPushDeliveredForDate } from "../_lib/pushDelivery.js";
 import {
   getPushRecordsForUser,
   upsertPushRecordForUser,
@@ -222,7 +223,7 @@ function todayDateKeyInTimezone(timeZone: string, now = new Date()): string {
 function shouldSendDailyPush(
   schedule: ScheduleValue,
   pushEnabledSince: string | null,
-  pushHistory: string[],
+  pushRecords: PushHistory,
   now: Date = new Date(),
 ): boolean {
   if (!pushEnabledSince || !schedule.weekdays?.length) {
@@ -230,7 +231,7 @@ function shouldSendDailyPush(
   }
 
   const todayKey = todayDateKeyInTimezone(BEIJING_TZ, now);
-  if (pushHistory.includes(todayKey)) return false;
+  if (wasPushDeliveredForDate(pushRecords, todayKey)) return false;
 
   const zoned = getZonedParts(BEIJING_TZ, now);
   const weekdayMatch = schedule.weekdays.some(
@@ -306,11 +307,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     for (const record of subscriptions) {
       try {
         const userPushRecords = getPushRecordsForUser(record, record.userName);
-        const pushHistory = Object.keys(userPushRecords);
         const shouldFire = shouldSendDailyPush(
           record.schedule,
           record.pushEnabledSince,
-          pushHistory,
+          userPushRecords,
         );
 
         if (!shouldFire) {

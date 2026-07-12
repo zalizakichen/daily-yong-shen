@@ -8,6 +8,8 @@ import {
 export { shouldFireScheduledPush } from "../utils/pushNotificationScheduler";
 
 /** 推送时刻固化的用神快照 */
+export type PushDeliverySource = "push" | "backfill" | "local";
+
 export type PushRecord = {
   yongShen: YongShenOutput;
   /** 词条表加权随机选出的具体用神动作 */
@@ -15,6 +17,8 @@ export type PushRecord = {
   title: string;
   summary: string;
   detail: string;
+  /** push=服务端 Web Push 已送达；backfill=打开 App 补录；local=前台定时通知 */
+  deliveredBy?: PushDeliverySource;
 };
 
 /** dateKey → 推送快照 */
@@ -41,6 +45,7 @@ export function createPushRecord(input: {
   title: string;
   summary: string;
   detail: string;
+  deliveredBy?: PushDeliverySource;
 }): PushRecord {
   return {
     yongShen: input.yongShen,
@@ -48,7 +53,32 @@ export function createPushRecord(input: {
     title: input.title,
     summary: input.summary,
     detail: input.detail,
+    deliveredBy: input.deliveredBy,
   };
+}
+
+/** 仅当 Cron Web Push 已成功送达时，才视为该日已推送 */
+export function wasPushDeliveredForDate(
+  records: PushHistory,
+  dateKey: string,
+): boolean {
+  return records[dateKey]?.deliveredBy === "push";
+}
+
+/** 同步到服务端时，不要把仅本地补录的今日记录当作“已推送” */
+export function pushRecordsForServerSync(
+  records: PushHistory,
+  now: Date = new Date(),
+): PushHistory {
+  const todayKey = formatDateKey(now);
+  if (wasPushDeliveredForDate(records, todayKey)) {
+    return records;
+  }
+  if (!(todayKey in records)) {
+    return records;
+  }
+  const { [todayKey]: _omit, ...rest } = records;
+  return rest;
 }
 
 export function shouldOpenDailyPage(

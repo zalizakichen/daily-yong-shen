@@ -81,7 +81,10 @@ export function useScheduledPushNotifications({
       const dateKey = formatDateKey(now);
       const cached = await readCachedPushRecords(ownerUserName);
       if (cancelled) return;
-      const snapshot = cached[dateKey] ?? createPushSnapshotRef.current();
+      const snapshot = {
+        ...(cached[dateKey] ?? createPushSnapshotRef.current()),
+        deliveredBy: "local" as const,
+      };
       const nextRecords = tryRecordTodayPush(
         schedule,
         pushEnabledSince,
