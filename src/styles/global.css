@@ -2398,15 +2398,15 @@ button {
   font-size: 26px;
 }
 
-.gan-zhi-fill-page .day-master-block > .day-master-desc:not(:first-child) {
+.gan-zhi-fill-page .day-master-block > .day-master-desc {
   font-size: 15px;
 }
 
-.gan-zhi-jiri-page .day-master-block > .day-master-desc:not(:first-child) {
+.gan-zhi-jiri-page .day-master-block > .day-master-desc {
   font-size: 15px;
 }
 
-.ba-zi-method-page .day-master-block:last-of-type .day-master-desc {
+.ba-zi-method-page .day-master-desc {
   font-size: 15px;
 }
 
@@ -2415,7 +2415,7 @@ button {
 }
 
 .gan-zhi-month-page .learn-tip-trigger {
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .gan-zhi-month-page .learn-tip-dialog-text {
@@ -2435,7 +2435,7 @@ button {
 }
 
 .gan-zhi-day-page .wu-xing-ring-error {
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .gan-zhi-hour-page .day-master-desc {
