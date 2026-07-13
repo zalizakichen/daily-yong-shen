@@ -1,4 +1,4 @@
-import catalog from "./yongShenActionCatalog.json";
+import catalog from "./yongShenActionCatalog.json" with { type: "json" };
 import { createSeededRandom } from "./seededRandom.js";
 
 type YongShenOutput = "金" | "木" | "水" | "火" | "土" | "均衡";
