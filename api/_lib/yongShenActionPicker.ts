@@ -1,4 +1,5 @@
 import catalog from "./yongShenActionCatalog.json";
+import { createSeededRandom } from "./seededRandom.js";
 
 type YongShenOutput = "金" | "木" | "水" | "火" | "土" | "均衡";
 type DayTypeLabel =
@@ -113,7 +114,7 @@ function weightedPickAction(
   return actions[actions.length - 1]?.text ?? null;
 }
 
-import { buildEngineSeed, createSeededRandom } from "./seededRandom.js";
+export function pickYongShenAction(input: {
   yongShen: YongShenOutput;
   gender: string;
   date: Date;
