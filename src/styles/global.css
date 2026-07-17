@@ -216,7 +216,8 @@ button {
   width: 100%;
   max-width: 320px;
   margin-top: 14px;
-  font-size: 18px;
+  font-size: 16px;
+  font-style: italic;
   font-weight: 100;
   line-height: 1.5;
   color: var(--color-primary-text);
