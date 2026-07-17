@@ -823,6 +823,20 @@ button {
   min-width: 28px;
 }
 
+.gan-zhi-relation-table--branch tbody tr:not(:last-child) td:nth-child(4) {
+  position: relative;
+}
+
+.gan-zhi-relation-table--branch tbody tr:not(:last-child) td:nth-child(4)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: -1px;
+  bottom: 0;
+  border-right: 1px dashed rgba(204, 204, 204, 0.35);
+  pointer-events: none;
+}
+
 .gan-zhi-relation-row-label {
   width: 44px;
   min-width: 44px;
