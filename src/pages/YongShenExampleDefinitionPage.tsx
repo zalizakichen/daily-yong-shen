@@ -19,7 +19,7 @@ export default function YongShenExampleDefinitionPage({
               <br />
               但总之，
               <span className="learn-title-inline">用神</span>
-              就是八字命局中用来平衡五行、化解矛盾，从而对命主起到最关键补救和帮扶作用的「核心五行」。
+              {"\u2009"}就是八字命局中用来平衡五行、化解矛盾，从而对命主起到最关键补救和帮扶作用的「核心五行」。
             </p>
             <p className="day-master-desc">
               想要对用神有更深入的了解，可以研习相关的专业书籍。但是现在请与我一起
